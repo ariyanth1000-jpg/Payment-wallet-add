@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Method Update</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+
+body{
+  font-family:'Segoe UI',Arial,sans-serif;
+  min-height:100vh;
+  padding:20px;
+  color:white;
+  background:
+    radial-gradient(circle at top left,rgba(59,130,246,.45),transparent 35%),
+    radial-gradient(circle at bottom right,rgba(34,197,94,.35),transparent 40%),
+    #07132d;
+}
+
+.loading{
+  position:fixed;
+  top:14px;
+  left:50%;
+  transform:translateX(-50%);
+  background:rgba(15,23,42,.95);
+  border:1px solid rgba(34,197,94,.35);
+  padding:12px 22px;
+  border-radius:999px;
+  color:#fff;
+  font-size:17px;
+  font-weight:bold;
+  z-index:9999;
+  box-shadow:0 0 25px rgba(34,197,94,.35);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  white-space:nowrap;
+}
+
+.card{
+  max-width:480px;
+  margin:35px auto;
+  background:rgba(255,255,255,.08);
+  backdrop-filter:blur(18px);
+  padding:26px;
+  border-radius:26px;
+  border:1px solid rgba(255,255,255,.15);
+  box-shadow:0 0 40px rgba(34,197,94,.25),0 0 80px rgba(59,130,246,.18);
+}
+
+input,button{
+  width:100%;
+  padding:15px;
+  font-size:20px;
+  border:none;
+  outline:none;
+  border-radius:12px;
+  margin-bottom:15px;
+  text-align:center;
+}
+
+input{
+  background:#0f172a;
+  color:white;
+  border:1px solid rgba(255,255,255,.15);
+}
+
+input:focus{
+  border-color:#22c55e;
+  box-shadow:0 0 16px rgba(34,197,94,.35);
+}
+
+button{
+  background:linear-gradient(135deg,#22c55e,#16a34a);
+  color:white;
+  font-size:20px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.addBtn{
+  background:linear-gradient(135deg,#2563eb,#1d4ed8);
+  margin-top:5px;
+}
+
+.result{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:12px;
+  padding:15px;
+  margin-bottom:15px;
+  min-height:50px;
+  text-align:center;
+}
+
+.methodItem{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.12);
+  padding:14px;
+  border-radius:16px;
+  margin-bottom:12px;
+  cursor:pointer;
+  transition:.25s;
+}
+
+.methodItem:hover{
+  transform:translateY(-2px);
+  border-color:#22c55e;
+  box-shadow:0 0 18px rgba(34,197,94,.25);
+}
+
+.methodItem.active{
+  border-color:#22c55e;
+  background:rgba(34,197,94,.15);
+}
+
+.methodLogo{
+  width:58px;
+  height:58px;
+  background:#fff;
+  border-radius:12px;
+  padding:4px;
+  object-fit:contain;
+}
+
+.methodInfo{
+  flex:1;
+}
+
+.methodTitle{
+  font-size:18px;
+  font-weight:800;
+  color:#fff;
+}
+
+.methodCurrent{
+  color:#4ade80;
+  margin-top:4px;
+  font-size:15px;
+  word-break:break-all;
+}
+
+.emptyText{
+  color:#fbbf24;
+}
+
+.updateBox{
+  background:rgba(34,197,94,.12);
+  border:1px solid rgba(34,197,94,.25);
+  padding:15px;
+  border-radius:16px;
+  margin-top:15px;
+}
+
+.selectedText{
+  text-align:center;
+  color:#4ade80;
+  font-weight:bold;
+  margin-bottom:12px;
+  font-size:18px;
+}
+
+.success{background:rgba(22,163,74,.9);}
+.error{background:rgba(220,38,38,.9);}
+.hidden{display:none;}
+</style>
+</head>
+
+<body>
+
+<div id="loading" class="loading">🖨️ Scanning...</div>
+
+<div class="card">
+
+  <input
+    type="text"
+    id="searchBox"
+    placeholder="Enter Password"
+    autocomplete="off"
+  >
+
+  <div id="result" class="result"></div>
+
+  <div id="updateArea" class="hidden">
+
+    <div
+      class="methodItem"
+      id="cardBkash"
+      onclick="selectMethod('Bkash')">
+      <img
+        class="methodLogo"
+        src="https://raw.githubusercontent.com/ariyanth1000-jpg/Bkash-logo/main/990db4ce-6fdd-4781-a1e7-605ff9cfed0f.webp">
+      <div class="methodInfo">
+        <div class="methodTitle">Bkash</div>
+        <div class="methodCurrent" id="bkashValue">EMPTY</div>
+      </div>
+    </div>
+
+    <div
+      class="methodItem"
+      id="cardNagad"
+      onclick="selectMethod('Nagad')">
+      <img
+        class="methodLogo"
+        src="https://raw.githubusercontent.com/ariyanth1000-jpg/Nagad-logo/main/683ef0c9-bccf-4dbb-9bd6-f4d2488c1172.png">
+      <div class="methodInfo">
+        <div class="methodTitle">Nagad</div>
+        <div class="methodCurrent" id="nagadValue">EMPTY</div>
+      </div>
+    </div>
+
+    <div
+      class="methodItem"
+      id="cardRocket"
+      onclick="selectMethod('Rocket')">
+      <img
+        class="methodLogo"
+        src="https://raw.githubusercontent.com/ariyanth1000-jpg/Rocket-logo/main/rocket-color-logo-mobile-banking-icon-free-png.png">
+      <div class="methodInfo">
+        <div class="methodTitle">Rocket</div>
+        <div class="methodCurrent" id="rocketValue">EMPTY</div>
+      </div>
+    </div>
+
+    <div
+      class="methodItem"
+      id="cardBinance"
+      onclick="selectMethod('Binance')">
+      <img
+        class="methodLogo"
+        src="https://raw.githubusercontent.com/ariyanth1000-jpg/Binance-logo/main/Binace.png">
+      <div class="methodInfo">
+        <div class="methodTitle">Binance</div>
+        <div class="methodCurrent" id="binanceValue">EMPTY</div>
+      </div>
+    </div>
+
+    <div id="updateBox" class="updateBox hidden">
+
+      <div id="selectedMethodText" class="selectedText">
+        Selected : -
+      </div>
+
+      <input
+        type="text"
+        id="newValueBox"
+        placeholder="Enter Number"
+        autocomplete="off"
+      >
+
+      <button onclick="updateMethod()">Update</button>
+
+    </div>
+
+  </div>
+
+  <button
+    id="addBtn"
+    class="addBtn hidden"
+    onclick="showEmptyMethods()">
+    ➕ ADD
+  </button>
+
+</div>
+
+<script>
+const WEB_APP_URL =
+"https://script.google.com/macros/s/AKfycbzBJpScRYLgV1YMTIExhdyiMQaUxcG0rjbjr5BW0fON3WKYv3Xp9LOEKUhqe8ecgQcO4Q/exec";
+
+const loading = document.getElementById("loading");
+const searchBox = document.getElementById("searchBox");
+const result = document.getElementById("result");
+const addBtn = document.getElementById("addBtn");
+const updateArea = document.getElementById("updateArea");
+const updateBox = document.getElementById("updateBox");
+const newValueBox = document.getElementById("newValueBox");
+const selectedMethodText = document.getElementById("selectedMethodText");
+
+let currentStudentId = "";
+let methodValues = {};
+let selectedMethod = "";
+
+window.onload = function(){
+  const savedValue =
+    localStorage.getItem("method_update_search") || "";
+
+  searchBox.classList.add("hidden");
+  updateArea.classList.add("hidden");
+  updateBox.classList.add("hidden");
+  addBtn.classList.add("hidden");
+
+  if(savedValue !== ""){
+    searchBox.value = savedValue;
+    searchNow();
+  }else{
+    loading.style.display = "none";
+    searchBox.classList.remove("hidden");
+    result.innerHTML = "Password Auth Required";
+  }
+};
+
+searchBox.addEventListener("input", function(){
+  localStorage.setItem("method_update_search", this.value);
+  searchNow();
+});
+
+newValueBox.addEventListener("input", function(){
+  let v = this.value.replace(/\D/g,"");
+
+  if(v.length > 5){
+    v = v.slice(0,5) + "-" + v.slice(5,11);
+  }
+
+  this.value = v;
+});
+
+function setValueText(id,value){
+  const el = document.getElementById(id);
+
+  if(value && String(value).trim() !== ""){
+    el.innerHTML = value;
+    el.classList.remove("emptyText");
+  }else{
+    el.innerHTML = "EMPTY";
+    el.classList.add("emptyText");
+  }
+}
+
+function fillCards(){
+  setValueText("bkashValue", methodValues.Bkash);
+  setValueText("nagadValue", methodValues.Nagad);
+  setValueText("rocketValue", methodValues.Rocket);
+  setValueText("binanceValue", methodValues.Binance);
+}
+
+function hideEmptyCards(){
+  document.getElementById("cardBkash").style.display =
+    methodValues.Bkash ? "flex" : "none";
+
+  document.getElementById("cardNagad").style.display =
+    methodValues.Nagad ? "flex" : "none";
+
+  document.getElementById("cardRocket").style.display =
+    methodValues.Rocket ? "flex" : "none";
+
+  document.getElementById("cardBinance").style.display =
+    methodValues.Binance ? "flex" : "none";
+}
+
+function showEmptyMethods(){
+  if(!methodValues.Bkash){
+    document.getElementById("cardBkash").style.display = "flex";
+  }
+
+  if(!methodValues.Nagad){
+    document.getElementById("cardNagad").style.display = "flex";
+  }
+
+  if(!methodValues.Rocket){
+    document.getElementById("cardRocket").style.display = "flex";
+  }
+
+  if(!methodValues.Binance){
+    document.getElementById("cardBinance").style.display = "flex";
+  }
+
+  addBtn.style.display = "none";
+}
+
+function clearActiveCards(){
+  document.getElementById("cardBkash").classList.remove("active");
+  document.getElementById("cardNagad").classList.remove("active");
+  document.getElementById("cardRocket").classList.remove("active");
+  document.getElementById("cardBinance").classList.remove("active");
+}
+
+function selectMethod(method){
+  selectedMethod = method;
+
+  clearActiveCards();
+
+  document.getElementById("card" + method).classList.add("active");
+
+  updateBox.classList.remove("hidden");
+
+  selectedMethodText.innerHTML = "Selected : " + method;
+
+  newValueBox.value = methodValues[method] || "";
+  newValueBox.placeholder = method + " Number লিখুন";
+  newValueBox.focus();
+}
+
+function searchNow(){
+  const value = searchBox.value.trim();
+
+  if(value === ""){
+    loading.style.display = "none";
+    searchBox.classList.remove("hidden");
+    updateArea.classList.add("hidden");
+    updateBox.classList.add("hidden");
+    addBtn.classList.add("hidden");
+    result.className = "result";
+    result.innerHTML = "Password Auth";
+    return;
+  }
+
+  loading.style.display = "flex";
+  loading.innerHTML = "Payment wallet verifying...";
+  result.innerHTML = "";
+  updateArea.classList.add("hidden");
+  updateBox.classList.add("hidden");
+  addBtn.classList.add("hidden");
+
+  fetch(
+    WEB_APP_URL +
+    "?action=search&value=" +
+    encodeURIComponent(value)
+  )
+  .then(res => res.json())
+  .then(data => {
+    loading.style.display = "none";
+
+    if(data.found){
+      currentStudentId = data.jValue;
+
+      methodValues = {
+        Bkash: data.bkash || "",
+        Nagad: data.nagad || "",
+        Rocket: data.rocket || "",
+        Binance: data.binance || ""
+      };
+
+      searchBox.classList.add("hidden");
+
+      result.className = "result";
+
+result.innerHTML = `
+<div style="
+font-size:22px;
+font-weight:800;
+color:#4ade80;
+letter-spacing:.5px;
+">
+💳 Payment Methods
+</div>
+
+<div style="
+font-size:13px;
+margin-top:6px;
+color:#cbd5e1;
+">
+Select any method to update
+</div>
+`;
+
+      updateArea.classList.remove("hidden");
+
+      fillCards();
+      hideEmptyCards();
+
+      addBtn.classList.remove("hidden");
+      addBtn.style.display = "block";
+
+    }else{
+      searchBox.classList.remove("hidden");
+      updateArea.classList.add("hidden");
+      updateBox.classList.add("hidden");
+      addBtn.classList.add("hidden");
+
+      result.className = "result error";
+      result.innerHTML = "❌ Not Found";
+    }
+  })
+  .catch(error => {
+    loading.style.display = "none";
+    searchBox.classList.remove("hidden");
+    updateArea.classList.add("hidden");
+    updateBox.classList.add("hidden");
+    addBtn.classList.add("hidden");
+
+    result.className = "result error";
+    result.innerHTML = "❌ Server Error";
+  });
+}
+
+function updateMethod(){
+  const newValue =
+    newValueBox.value.trim();
+
+  if(selectedMethod === ""){
+    result.className = "result error";
+    result.innerHTML = "Select Payment Method";
+    return;
+  }
+
+  loading.style.display = "flex";
+  loading.innerHTML = "Updating...";
+
+  fetch(
+    WEB_APP_URL +
+    "?action=updateMethod" +
+    "&id=" + encodeURIComponent(currentStudentId) +
+    "&method=" + encodeURIComponent(selectedMethod) +
+    "&newValue=" + encodeURIComponent(newValue)
+  )
+  .then(res => res.json())
+  .then(data => {
+    loading.style.display = "none";
+
+    if(data.success){
+      methodValues[selectedMethod] = newValue;
+
+      fillCards();
+      hideEmptyCards();
+
+      result.className = "result success";
+      result.innerHTML =
+        "✅ " + selectedMethod + " Updated Successfully";
+
+      updateBox.classList.add("hidden");
+      clearActiveCards();
+      selectedMethod = "";
+
+      addBtn.classList.remove("hidden");
+      addBtn.style.display = "block";
+
+    }else{
+      result.className = "result error";
+      result.innerHTML = "❌ Update Failed";
+    }
+  })
+  .catch(error => {
+    loading.style.display = "none";
+    result.className = "result error";
+    result.innerHTML = "❌ Server Error";
+  });
+}
+</script>
+
+</body>
+</html>
